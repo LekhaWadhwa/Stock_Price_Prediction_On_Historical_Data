@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRADE BUDD ANALYTICS - Stock Prediction Engine</title>
+    <!-- Modern Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="/static/css/style.css">
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom/dist/chartjs-plugin-zoom.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-container">
+                <i class="fa-solid fa-brain"></i>
+                <span>TRADE BUDD ANALYTICS</span>
+            </div>
+            
+            <div class="market-status-wrapper">
+                <div id="market-status-indicator" class="market-status">
+                    <span id="market-status-dot" class="market-status-dot"></span>
+                    <span id="market-status-text">Checking...</span>
+                </div>
+            </div>
+
+            <nav class="dashboard-nav">
+                <button id="nav-stocks" class="nav-btn active">
+                    <i class="fa-solid fa-magnifying-glass-chart"></i> Stock Explorer
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="update-actions">
+                    <button id="update-data-btn" class="update-btn primary-action">
+                        <i class="fa-solid fa-sync"></i> Refresh Analytics
+                    </button>
+                    <button id="update-master-btn" class="update-btn secondary">
+                        <i class="fa-solid fa-list"></i> Update Master List
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <header class="top-header">
+                <div class="header-welcome">
+                    <h1>AI Analytics Engine</h1>
+                    <p>Financial Data Analytics Project - CIA 3</p>
+                </div>
+                <div class="indices-container">
+                    <div id="nifty-box" class="index-card asset-link" data-symbol="^NSEI" data-type="STOCK">
+                        <div class="index-info">
+                            <h4>NIFTY 50</h4>
+                            <p id="nifty-value">--</p>
+                        </div>
+                        <span id="nifty-change" class="change-badge">--</span>
+                    </div>
+                    <div id="sensex-box" class="index-card asset-link" data-symbol="^BSESN" data-type="STOCK">
+                        <div class="index-info">
+                            <h4>SENSEX</h4>
+                            <p id="sensex-value">--</p>
+                        </div>
+                        <span id="sensex-change" class="change-badge">--</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- EXPLORER VIEW -->
+            <div id="stocks-dashboard" class="dashboard-view">
+                <div class="search-section">
+                    <div class="card search-card full-width">
+                        <div class="card-header">
+                            <h2>Search Stock for Analysis</h2>
+                        </div>
+                        <form id="stock-search-form" class="search-form">
+                            <div class="autocomplete-container">
+                                <i class="fa-solid fa-search search-icon"></i>
+                                <input type="text" id="stock-search-input" class="modern-input large" data-type="stock" placeholder="Enter Symbol or Company Name (e.g. RELIANCE, TCS)..." required autocomplete="off">
+                                <div class="autocomplete-results hidden"></div>
+                            </div>
+                            <button type="submit" class="modern-btn primary-btn">Analyze</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="content-grid">
+                    <div class="card table-card full-width">
+                        <div class="card-header">
+                            <h2>Tracked Analytics List</h2>
+                        </div>
+                        <div class="table-responsive">
+                            <table id="stocks-watchlist-table" class="styled-table">
+                                <thead>
+                                    <tr>
+                                        <th>Asset Symbol</th>
+                                        <th>Last Traded Price</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ASSET DETAIL MODAL (The Analysis Terminal) -->
+    <div id="detail-modal" class="modal-overlay hidden">
+        <div class="modal-content large-modal glass-modal">
+            <button class="modal-close-btn">&times;</button>
+            
+            <div class="modal-top-bar">
+                <div class="asset-identity">
+                    <h2 id="modal-asset-symbol">--</h2>
+                    <div class="asset-badges">
+                        <span id="modal-confidence-score" class="badge confidence-badge">Conf: --%</span>
+                        <div id="modal-confidence-bar-container" class="mini-bar-container"><div id="modal-confidence-bar"></div></div>
+                    </div>
+                </div>
+                <div class="price-ticker-large">
+                    <div class="price-item">
+                        <span class="label">Price</span>
+                        <span id="modal-current-price" class="value">--</span>
+                    </div>
+                    <div class="price-item">
+                        <span class="label">Prev Close</span>
+                        <span id="modal-prev-close" class="value">--</span>
+                    </div>
+                    <div class="price-item">
+                        <span class="label">Change</span>
+                        <span id="modal-price-change" class="value">--</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-body-grid">
+                <div class="modal-col-main">
+                    <div class="chart-card glass-panel">
+                        <div class="panel-header">
+                            <h3>Time Series Forecast (Next 10 Days)</h3>
+                            <div class="chart-tools">
+                                <button id="chart-reset-zoom-btn" title="Reset"><i class="fa-solid fa-undo"></i></button>
+                            </div>
+                        </div>
+                        <div class="chart-box main-chart">
+                            <canvas id="prediction-chart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="forecast-stats-row">
+                         <div class="glass-panel stats-panel">
+                            <h4>XGBoost Target (Tomorrow)</h4>
+                            <!-- RESTRUCTURED FOR VERTICAL ALIGNMENT -->
+                            <div class="ohlc-vertical-list">
+                                <div class="ohlc-row">
+                                    <span class="lbl">Predicted Open</span>
+                                    <span class="val" id="pred-open">--</span>
+                                </div>
+                                <div class="ohlc-row">
+                                    <span class="lbl">Predicted High</span>
+                                    <span class="val" id="pred-high">--</span>
+                                </div>
+                                <div class="ohlc-row">
+                                    <span class="lbl">Predicted Low</span>
+                                    <span class="val" id="pred-low">--</span>
+                                </div>
+                                <div class="ohlc-row highlight">
+                                    <span class="lbl">Predicted Close</span>
+                                    <span class="val" id="pred-close">--</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="glass-panel stats-panel" id="modal-today-error-card">
+                            <h4>Backtest Accuracy (Today)</h4>
+                            <div class="ohlc-compare-grid">
+                                <div class="ohlc-col">
+                                    <small>PREDICTED</small>
+                                    <div class="ohlc-item"><span>O</span><b id="today-pred-open">--</b></div>
+                                    <div class="ohlc-item"><span>H</span><b id="today-pred-high">--</b></div>
+                                    <div class="ohlc-item"><span>L</span><b id="today-pred-low">--</b></div>
+                                    <div class="ohlc-item"><span>C</span><b id="today-pred-close">--</b></div>
+                                </div>
+                                <div class="ohlc-col border-left">
+                                    <small>ACTUAL</small>
+                                    <div class="ohlc-item"><span>O</span><b id="today-actual-open">--</b></div>
+                                    <div class="ohlc-item"><span>H</span><b id="today-actual-high">--</b></div>
+                                    <div class="ohlc-item"><span>L</span><b id="today-actual-low">--</b></div>
+                                    <div class="ohlc-item"><span>C</span><b id="today-actual-close">--</b></div>
+                                </div>
+                            </div>
+                            <div class="error-tag">Error Rate: <span id="today-error-pct">--</span></div>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel" id="modal-performance-card">
+                        <h4>Historical Error Variance (%)</h4>
+                        <div class="chart-box small-chart">
+                            <canvas id="performance-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-col-side">
+                    <div class="glass-panel action-panel">
+                        <div class="signal-readout">
+                            <div class="target-box"><span>Optimal Buy</span><strong id="modal-optimal-buy">--</strong></div>
+                            <div class="target-box"><span>Potential Sell</span><strong id="modal-potential-sell">--</strong></div>
+                        </div>
+                        <div class="signal-buttons">
+                            <div id="signal-display-badge" class="signal-badge">SIGNAL</div>
+                        </div>
+                        <div class="ai-text">
+                            <h5>Agent Decision</h5>
+                            <p id="modal-ai-commentary">Generating strategy...</p>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel">
+                        <h4>Feature Analytics</h4>
+                        <div id="technicals-grid" class="tech-grid"></div>
+                    </div>
+
+                    <div class="glass-panel info-panel">
+                        <h4>Analytics Scope</h4>
+                        <p class="small-text">This analysis uses an Ensemble Hybrid approach combining Prophet (Additive Regressive Model) for trend and XGBoost (Gradient Boosting) for price targets, filtered through a Reinforcement Learning Agent.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/main.js"></script>
+</body>
+</html>

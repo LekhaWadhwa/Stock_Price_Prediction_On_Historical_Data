@@ -1,0 +1,29 @@
+/STOCK_PREDICTION
+├── app/
+│   ├── api/
+│   │   ├── __init__.py
+│   │   └── endpoints.py        (Simplified: Search & Details only)
+│   ├── db/
+│   │   ├── __init__.py
+│   │   ├── database.py         (Updated for SQLite)
+│   │   └── models.py           (Simplified: No transactions/MFs)
+│   ├── services/
+│   │   ├── __init__.py
+│   │   ├── analysis_service.py
+│   │   ├── data_ingestion_service.py
+│   │   ├── data_storage_service.py
+│   │   ├── prediction_service.py
+│   │   ├── rl_agent_service.py
+│   │   └── technical_analysis_service.py
+│   └── main.py
+├── historical_data/
+│   └── stock/                  (COPY your existing .parquet files here)
+├── static/
+│   ├── css/
+│   │   └── style.css           (We will use your new professional UI)
+│   └── js/
+│       └── main.js             (Simplified: Stocks logic only)
+├── templates/
+│   └── index.html              (Simplified single-screen UI)
+├── trained_models/             (COPY your existing .joblib and .pth files here)
+└── requirements.txt
